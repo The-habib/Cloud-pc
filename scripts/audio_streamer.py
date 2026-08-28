@@ -135,12 +135,26 @@ def set_resolution(res_str):
     except Exception:
         return False
 
+_rdp_cache = {
+    "mtime": 0,
+    "addr": "Not available"
+}
+
 def get_rdp_info():
-    addr = "Not available"
+    file_path = "/home/codespace/.vnc/rdp_public_address.txt"
+    addr = _rdp_cache["addr"]
+
     try:
-        if os.path.exists("/home/codespace/.vnc/rdp_public_address.txt"):
-            with open("/home/codespace/.vnc/rdp_public_address.txt", "r") as f:
+        mtime = os.stat(file_path).st_mtime
+        if mtime != _rdp_cache["mtime"]:
+            with open(file_path, "r") as f:
                 addr = f.read().strip()
+            _rdp_cache["mtime"] = mtime
+            _rdp_cache["addr"] = addr
+    except FileNotFoundError:
+        addr = "Not available"
+        _rdp_cache["mtime"] = 0
+        _rdp_cache["addr"] = addr
     except Exception:
         pass
     
